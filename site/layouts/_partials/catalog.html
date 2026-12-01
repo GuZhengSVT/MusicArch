@@ -50,15 +50,11 @@
     </div>
   </header>
   <main class="shell" id="catalog" data-view="{{ $view }}" data-page="{{ $page }}" data-pages="{{ $pages }}"
-        data-page-size="{{ $pageSize }}" data-first-page="{{ $path | relURL }}" data-source="{{ "catalog-data/" | relURL }}{{ $view }}/">
+        data-page-size="{{ $pageSize }}" data-row-chunk-size="{{ $catalog.row_chunk_size }}"
+        data-first-page="{{ $path | relURL }}" data-source="{{ "catalog-data/" | relURL }}{{ $view }}/">
     <form id="filters" class="filters" aria-label="筛选音乐" hidden>
       <div class="filter-row filter-primary">
-        <label><span>搜索</span><input id="query" name="q" type="search" placeholder="歌名或艺人"></label>
-        <label class="filter-select"><span>艺人</span><select id="artist" name="artist">
-          <button type="button"><selectedcontent></selectedcontent></button>
-          <option value="">全部艺人</option>
-          {{ range $catalog.artists }}<option value="{{ .id }}">{{ .label }}（{{ .count }}）</option>{{ end }}
-        </select></label>
+        <label><span>搜索</span><input id="query" name="q" type="search" placeholder="歌名、艺人或专辑"></label>
         <label class="filter-select"><span>歌单</span><select id="collection">
           <button type="button"><selectedcontent></selectedcontent></button>
           <option value="{{ "" | relURL }}" {{ if eq $view "all" }}selected{{ end }}>全部歌单</option>

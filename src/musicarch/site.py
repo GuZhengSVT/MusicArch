@@ -21,6 +21,7 @@ from .store import MusicArchError, collection_selector, transaction
 
 MIN_HUGO = (0, 156, 0)
 SONGS_PER_PAGE = 50
+ROWS_PER_CHUNK = 100
 PLATFORMS = {"netease": "网易云音乐", "qq": "QQ 音乐", "kugou": "酷狗音乐", "spotify": "Spotify", "youtube_music": "YouTube Music"}
 DIMENSIONS = {"custom": "自定义", "decade": "年代", "version": "版本", "language": "语种", "genre": "流派", "platform": "平台"}
 PRIMARY_TAGS = ("decade", "version", "language", "genre")
@@ -116,7 +117,6 @@ def catalog_data(db, keys):
             facet["count"] += 1
         row["tags"] = [{"id": tag["id"], "label": DIMENSIONS[key[0]] + tag["label"] if tag["label"] == "未标注" else tag["label"]}
                        for key, tag in zip(tag_keys, tags)]
-        row["artist_keys"] = [artist["id"] for artist in artists]
         output.append(row)
     public_collections = [{"id": f"collection-{index}", "name": row["name"], "status": row["status"],
                            "members": [{"recording": indexed[member["recording_id"]], "link": display_link(member)} for member in members]}
@@ -129,6 +129,7 @@ def catalog_data(db, keys):
                 rid = member["recording_id"]
                 first_added[rid] = min(first_added.get(rid, date), date)
     catalog = {"recordings": output, "collections": public_collections, "page_size": SONGS_PER_PAGE,
+               "row_chunk_size": ROWS_PER_CHUNK,
                "artists": [facet for (dimension, _), facet in facets.items() if dimension == "artist"],
                "tag_groups": [{"dimension": dimension, "label": label,
                                "tags": [facet for (kind, _), facet in facets.items() if kind == dimension]}
@@ -170,16 +171,29 @@ def stage_site(source):
 
 
 def stage_catalog_pages(source, catalog):
-    search = [[" ".join((row["title"], " ".join(row["artists"]), " ".join(row["aliases"]))),
-               row["artist_keys"], [tag["id"] for tag in row["tags"]]] for row in catalog["recordings"]]
-    views = [("all", search)] + [
-        (collection["id"], [search[member["recording"]] for member in collection["members"]])
+    search, display = [], []
+    for row in catalog["recordings"]:
+        terms = (row["title"], *row["artists"], row["album"], *row["aliases"])
+        search.append([" ".join(filter(None, terms)), [tag["id"] for tag in row["tags"]]])
+        display.append({"title": row["title"], "artist": "、".join(row["artists"]), "status": row["status"],
+                        "tags": [tag["label"] for tag in row["tags"]], "links": row["links"],
+                        **{name: row[name] for name in ("album", "release_date", "version") if row[name]}})
+    views = [("all", None)] + [
+        (collection["id"], collection["members"])
         for collection in catalog["collections"]
     ]
-    for view, rows in views:
-        index = source / "static/catalog-data" / view / "search.json"
-        index.parent.mkdir(parents=True, exist_ok=True)
-        index.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    for view, members in views:
+        index = search if members is None else [search[member["recording"]] for member in members]
+        rows = display if members is None else [
+            {**display[member["recording"]], "links": [member["link"]]} for member in members
+        ]
+        directory = source / "static/catalog-data" / view
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "search-index.json").write_text(
+            json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        for start in range(0, len(rows), ROWS_PER_CHUNK):
+            chunk = directory / f"rows-{start // ROWS_PER_CHUNK + 1}.json"
+            chunk.write_text(json.dumps(rows[start:start + ROWS_PER_CHUNK], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         path = "" if view == "all" else f"playlists/{view}/"
         pages = max(1, (len(rows) + SONGS_PER_PAGE - 1) // SONGS_PER_PAGE)
         for page in range(2 if view == "all" else 1, pages + 1):

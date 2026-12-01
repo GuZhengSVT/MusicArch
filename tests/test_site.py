@@ -47,10 +47,17 @@ class SiteTest(unittest.TestCase):
                     self.assertIn(f"分页歌曲 {first_id + 50 * step}", second)
                     self.assertNotIn(f"分页歌曲 {first_id + 50 * step}", first)
                     self.assertIn('rel="next" hidden', last)
-                    search = json.loads((output / f"catalog-data/{view}/search.json").read_text())
+                    assets = output / "catalog-data" / view
+                    search = json.loads((assets / "search-index.json").read_text())
                     self.assertEqual(len(search), len(song_ids))
                     self.assertEqual([row[0].split()[1] for row in search], [str(first_id + step * i) for i in range(len(song_ids))])
-                    fragment = (output / f"catalog-data/{view}/2.html").read_text()
+                    chunks = [json.loads((assets / f"rows-{number}.json").read_text()) for number in (1, 2)]
+                    self.assertEqual([len(chunk) for chunk in chunks], [100, 3])
+                    self.assertEqual([row["title"] for chunk in chunks for row in chunk],
+                                     [f"分页歌曲 {first_id + step * i}" for i in range(len(song_ids))])
+                    self.assertEqual(chunks[1][0]["links"][0]["url"],
+                                     f"https://music.163.com/song?id={first_id + 100 * step}")
+                    fragment = (assets / "2.html").read_text()
                     self.assertEqual(fragment.count('<li class="track"'), 50)
                     self.assertIn(fragment, second)
                     if view != "all":
@@ -88,6 +95,8 @@ class SiteTest(unittest.TestCase):
                 self.assertIn('/music/analysis/', page)
                 self.assertNotIn('analysis.js', page)
                 self.assertNotIn('常见流派', page)
+                self.assertNotIn('id="artist"', page)
+                self.assertIn('placeholder="歌名、艺人或专辑"', page)
                 analysis_page = (output / "analysis/index.html").read_text()
                 self.assertIn('/music/analysis.js', analysis_page)
                 self.assertIn('收藏轨迹', analysis_page)
@@ -109,8 +118,12 @@ class SiteTest(unittest.TestCase):
                 self.assertTrue(analysis["heatmap"]["rows"])
                 main = next(index for index, row in enumerate(recordings) if row["title"].startswith("纸风车手记"))
                 self.assertEqual(recordings[main]["artists"], ["林屿", "夏砚"])
+                search = json.loads((output / "catalog-data/all/search-index.json").read_text())
+                self.assertIn("林屿 夏砚 纸风车合辑", search[main][0])
                 self.assertEqual([recordings[member["recording"]]["title"] for member in data["collections"][1]["members"]],
                                  ["晴窗", "纸风车手记 <旧稿>", "晴窗"])
+                playlist_rows = json.loads((output / "catalog-data/collection-2/rows-1.json").read_text())
+                self.assertEqual([row["title"] for row in playlist_rows], ["晴窗", "纸风车手记 <旧稿>", "晴窗"])
                 self.assertEqual([sum(member["recording"] == main for member in row["members"]) for row in data["collections"]], [2, 1])
 
                 root.joinpath("config.toml").write_text('[site]\ncollections = ["netease:main:owned", "netease:main:801"]\n')

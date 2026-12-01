@@ -36,7 +36,7 @@ h1 { font-family: Georgia, "Songti SC", SimSun, serif; font-size: clamp(2.3rem, 
 main { padding-block: 1.45rem 4rem; }
 .filters { --filter-height: 2.85rem; display: grid; gap: .9rem; padding-block: .2rem 1.6rem; }
 .filter-row { display: grid; align-items: end; gap: .75rem; }
-.filter-primary { grid-template-columns: minmax(0, 1.55fr) repeat(2, minmax(0, 1fr)) auto; }
+.filter-primary { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
 .filter-tags { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .filters label { display: grid; gap: .44rem; min-width: 0; color: var(--muted); font-size: .82rem; font-weight: 600; }
 .filters :is(input, select, button[type="reset"]) {
@@ -171,6 +171,7 @@ summary { display: list-item; cursor: pointer; border-top: 1px solid var(--line)
   .masthead-inner { padding-block: 1.15rem 1.55rem; }
   .headline { margin-top: 1.3rem; }
   .filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-primary > label:first-child { grid-column: 1 / -1; }
   .track { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .45rem .7rem; }
   .track-name { grid-column: 1 / -1; }
   .credit { grid-column: 1; }

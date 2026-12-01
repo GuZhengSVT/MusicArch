@@ -1,9 +1,8 @@
 const catalog = document.getElementById('catalog');
 const filters = document.getElementById('filters');
 const query = document.getElementById('query');
-const artist = document.getElementById('artist');
 const tagFilters = Array.from(filters.querySelectorAll('[data-tag-filter]'));
-const fields = [query, artist, ...tagFilters];
+const fields = [query, ...tagFilters];
 const collection = document.getElementById('collection');
 const results = document.getElementById('results');
 const tracks = document.getElementById('tracks');
@@ -16,23 +15,21 @@ const { view, firstPage, source } = catalog.dataset;
 const initialPage = Number(catalog.dataset.page);
 const initialPages = Number(catalog.dataset.pages);
 const pageSize = Number(catalog.dataset.pageSize);
-const initialRows = tracks.innerHTML;
+const rowChunkSize = Number(catalog.dataset.rowChunkSize);
+const chunkConcurrency = 4;
 const initialEmpty = empty.textContent;
 const normalize = (text) => text.normalize('NFKC').toLocaleLowerCase().trim();
 const unfilteredUrl = (page) => page === 1 ? firstPage : `${firstPage}page/${page}/`;
 
 let searchIndex;
 let pending;
+let inputTimer;
+let visiblePage = initialPage;
 
 async function fetchPart(file, signal) {
   const response = await fetch(source + file, { signal });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response;
-}
-
-async function pageRows(page, signal) {
-  if (page === initialPage) return initialRows;
-  return (await fetchPart(`${page}.html`, signal)).text();
 }
 
 function filterParams() {
@@ -56,6 +53,7 @@ function showPager(page, pages, pageUrl) {
 }
 
 async function showUnfilteredPage(page, saveHistory = false) {
+  clearTimeout(inputTimer);
   pending?.abort();
   pending = new AbortController();
   const { signal } = pending;
@@ -63,12 +61,13 @@ async function showUnfilteredPage(page, saveHistory = false) {
   tracks.setAttribute('aria-busy', 'true');
 
   try {
-    const rows = await pageRows(page, signal);
+    const rows = visiblePage === page ? null : await (await fetchPart(`${page}.html`, signal)).text();
     if (signal.aborted) return;
 
     if (saveHistory) history.pushState(null, '', url);
     else if (location.pathname !== url || location.search) history.replaceState(null, '', url);
-    tracks.innerHTML = rows;
+    if (rows !== null) tracks.innerHTML = rows;
+    visiblePage = page;
     empty.hidden = tracks.childElementCount > 0;
     empty.textContent = initialEmpty;
     results.hidden = true;
@@ -81,24 +80,91 @@ async function showUnfilteredPage(page, saveHistory = false) {
   }
 }
 
-async function matchingRows(indices, signal) {
-  const pages = new Map();
-  for (const index of indices) {
-    const page = Math.floor(index / pageSize) + 1;
-    if (!pages.has(page)) pages.set(page, []);
-    pages.get(page).push(index % pageSize);
+function element(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderTrack(track, index) {
+  const row = element('li', 'track');
+  const title = element('h3', '', track.title);
+  if (view !== 'all') {
+    row.value = index + 1;
+    title.dataset.position = index + 1;
   }
-  const rows = await Promise.all(Array.from(pages, async ([page, offsets]) => {
-    const template = document.createElement('template');
-    template.innerHTML = await pageRows(page, signal);
-    const selected = offsets.map((offset) => template.content.children[offset]);
-    for (const row of selected) row.remove();
-    return selected;
-  }));
+  const name = element('div', 'track-name');
+  name.append(title);
+  if (track.version) name.append(element('span', 'version', track.version));
+  if (track.status === 'unresolved') name.append(element('span', 'availability', '详情待补'));
+  if (track.status === 'unavailable') name.append(element('span', 'availability', '已下架或不可用'));
+  row.append(name, element('p', 'credit', track.artist || '艺人未知'));
+
+  if (track.album) {
+    const album = element('p', 'album', track.album);
+    if (track.release_date) album.append(' ', element('span', '', `· ${track.release_date}`));
+    row.append(album);
+  }
+  const tags = element('div', 'track-tags');
+  for (const tag of track.tags) tags.append(element('span', '', tag));
+  const links = element('ul', 'links');
+  links.setAttribute('aria-label', '平台来源');
+  for (const link of track.links) {
+    const item = element('li');
+    if (link.url) {
+      const anchor = element('a', '', link.platform);
+      anchor.href = link.url;
+      const arrow = element('span', '', ' ↗');
+      arrow.setAttribute('aria-hidden', 'true');
+      anchor.append(arrow);
+      item.append(anchor);
+    } else {
+      item.append(element('span', '', `${link.platform} · 无原曲链接`));
+    }
+    if (link.status !== track.status) {
+      if (link.status === 'unavailable') item.append(element('small', '', '不可用'));
+      if (link.status === 'unresolved') item.append(element('small', '', '详情待补'));
+    }
+    links.append(item);
+  }
+  row.append(tags, links);
+  return row;
+}
+
+async function matchingRows(indices, signal) {
+  const chunks = new Map();
+  for (const index of indices) {
+    const chunk = Math.floor(index / rowChunkSize) + 1;
+    if (!chunks.has(chunk)) chunks.set(chunk, []);
+    chunks.get(chunk).push(index);
+  }
+  const groups = [...chunks];
+  const rows = new Array(groups.length);
+  let nextGroup = 0;
+
+  async function loadChunks() {
+    while (nextGroup < groups.length && !signal.aborted) {
+      const group = nextGroup++;
+      const [chunk, matches] = groups[group];
+      const data = await (await fetchPart(`rows-${chunk}.json`, signal)).json();
+      if (signal.aborted) return;
+      rows[group] = matches.map((index) => renderTrack(data[index % rowChunkSize], index));
+    }
+  }
+
+  await Promise.all(Array.from({length: Math.min(chunkConcurrency, groups.length)}, loadChunks));
   return rows.flat();
 }
 
+async function loadSearchIndex() {
+  const index = await (await fetchPart('search-index.json')).json();
+  for (const row of index) row[0] = normalize(row[0]);
+  return index;
+}
+
 async function update(requestedPage = 1, focus = false) {
+  clearTimeout(inputTimer);
   const params = filterParams();
   if (!params.size) return showUnfilteredPage(1);
 
@@ -106,14 +172,13 @@ async function update(requestedPage = 1, focus = false) {
   pending = new AbortController();
   const { signal } = pending;
   const words = normalize(query.value).split(/\s+/u).filter(Boolean);
-  const selectedArtist = artist.value;
   const selectedTags = tagFilters.map((filter) => filter.value).filter(Boolean);
   results.textContent = '正在筛选歌曲…';
   results.hidden = false;
   tracks.setAttribute('aria-busy', 'true');
 
   try {
-    searchIndex ??= fetchPart('search.json').then((response) => response.json()).catch((error) => {
+    searchIndex ??= loadSearchIndex().catch((error) => {
       searchIndex = undefined;
       throw error;
     });
@@ -121,10 +186,8 @@ async function update(requestedPage = 1, focus = false) {
     if (signal.aborted) return;
 
     const matches = [];
-    index.forEach(([text, artists, tags], row) => {
-      if ((!selectedArtist || artists.includes(selectedArtist)) &&
-          selectedTags.every((tag) => tags.includes(tag)) &&
-          (!words.length || words.every((word) => normalize(text).includes(word)))) matches.push(row);
+    index.forEach(([text, tags], row) => {
+      if (selectedTags.every((tag) => tags.includes(tag)) && words.every((word) => text.includes(word))) matches.push(row);
     });
 
     const pages = Math.max(1, Math.ceil(matches.length / pageSize));
@@ -134,6 +197,7 @@ async function update(requestedPage = 1, focus = false) {
     if (signal.aborted) return;
 
     tracks.replaceChildren(...rows);
+    visiblePage = null;
     empty.hidden = matches.length > 0;
     empty.textContent = '没有符合筛选条件的歌曲。';
     results.textContent = view === 'all' ? `找到 ${matches.length} 首歌曲` : `找到 ${matches.length} 个歌单位置`;
@@ -162,11 +226,25 @@ function pageFromPath(path) {
   return Number(path.match(/\/page\/(\d+)\/$/)?.[1]) || 1;
 }
 
-filters.addEventListener('submit', (event) => event.preventDefault());
+function queueSearch(event) {
+  clearTimeout(inputTimer);
+  pending?.abort();
+  if (!event.isComposing) inputTimer = setTimeout(update, 140);
+}
+
+query.addEventListener('compositionend', queueSearch);
+filters.addEventListener('submit', (event) => {
+  event.preventDefault();
+  update();
+});
 filters.addEventListener('input', (event) => {
   if (event.target === collection) {
+    clearTimeout(inputTimer);
+    pending?.abort();
     const params = filterParams();
     location.assign(collection.value + (params.size ? filteredUrl(params, 1) : ''));
+  } else if (event.target === query) {
+    queueSearch(event);
   } else {
     update();
   }
