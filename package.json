@@ -1,0 +1,31 @@
+{
+  "name": "musicarch",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "build:library": "tsc --noEmit && vite build --mode library && python3 scripts/audit_public_output.py dist-library",
+    "preview:library": "vite preview --mode library",
+    "test": "python3 -m unittest discover -s tests && node --test playback-service/test-service.mjs",
+    "audit:site": "python3 scripts/audit_public_output.py dist",
+    "service": "node playback-service/src/server.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  },
+  "license": "AGPL-3.0-only"
+}

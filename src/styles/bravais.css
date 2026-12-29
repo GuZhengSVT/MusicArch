@@ -1,0 +1,311 @@
+.bravais-root {
+  --bravais-seam-paper: color-mix(in srgb, var(--bg-color, #070707) 90%, var(--text-primary, #f7f4ee));
+  --bravais-seam-ink-soft: color-mix(in srgb, var(--text-primary, #f7f4ee) 55%, transparent);
+  --bravais-chrome-shadow: rgb(0 0 0 / 55%);
+  --bravais-seam-shadow: 0 24px 64px rgb(0 0 0 / 42%);
+}
+
+.bravais-root.is-daylight {
+  --bravais-chrome-shadow: rgb(255 255 255 / 55%);
+  --bravais-seam-shadow: 0 24px 64px rgb(42 35 27 / 18%);
+}
+
+.bravais-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.bravais-tile.is-reflowing {
+  transition-property: transform, width, height;
+  transition-duration: var(--bravais-reflow-duration, 460ms);
+  transition-timing-function: var(--bravais-reflow-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.bravais-tile:hover {
+  z-index: 3;
+}
+
+.bravais-tile.is-focused {
+  z-index: 4;
+}
+
+.bravais-tile.is-expanded {
+  z-index: 20;
+}
+
+.bravais-tile-face {
+  inset: 0;
+  transform-origin: 50% 50%;
+  transition: box-shadow 500ms ease, filter 400ms ease, transform 280ms ease-out;
+}
+
+.bravais-tile:hover > .bravais-tile-face:not(.is-wall):not(.is-expanded),
+.bravais-tile.is-focused > .bravais-tile-face:not(.is-wall):not(.is-expanded) {
+  transform: scale(var(--bravais-pop-x, 1), var(--bravais-pop-y, 1));
+}
+
+.lattice-poster.bravais-tile-face.is-wall {
+  cursor: default;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary, #fff) 7%, transparent);
+  filter: none;
+}
+
+.lattice-poster.bravais-tile-face.is-unavailable:not(.is-expanded) {
+  filter: grayscale(0.75) brightness(0.84);
+}
+
+/* Poster-adjacent wall inset & subtle color treatment */
+.bravais-root.has-poster-wall {
+  --bravais-poster-wall-inset: 6px;
+}
+
+.bravais-root.has-poster-wall .bravais-tile-face:not(.is-expanded) {
+  inset: var(--bravais-poster-wall-inset);
+}
+
+.bravais-root .lattice-poster.is-expanded .lattice-poster-copy.bravais-focus-copy {
+  right: 28px;
+  bottom: 26px;
+  left: 28px;
+}
+
+.bravais-focus-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.bravais-focus-meta i {
+  font-style: normal;
+  opacity: 0.48;
+}
+
+.bravais-focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  filter: drop-shadow(0 1px 3px var(--bravais-chrome-shadow));
+  animation: bravais-focus-actions-in var(--bravais-focus-reveal-duration, 240ms) cubic-bezier(0.42, 0, 0.58, 1)
+    var(--bravais-focus-reveal-delay, 140ms) backwards;
+}
+
+@keyframes bravais-focus-actions-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--bravais-focus-reveal-rise, 12px));
+  }
+}
+
+.bravais-chrome-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  cursor: pointer;
+  opacity: 0.9;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.bravais-chrome-button svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.bravais-chrome-button.is-primary {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.bravais-chrome-button:hover:not(:disabled) {
+  opacity: 1;
+  border-color: color-mix(in srgb, currentColor 28%, transparent);
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.bravais-chrome-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bravais-chrome-button:focus-visible {
+  outline: 2px solid var(--text-accent, currentColor);
+  outline-offset: 2px;
+}
+
+.bravais-chrome-button.is-icon {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  opacity: 1;
+}
+
+.bravais-chrome-button.is-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Seam & edge tab */
+.bravais-seam-track {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.bravais-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  transform-origin: 0 0;
+  z-index: 12;
+  overflow: hidden;
+  pointer-events: auto;
+  color: var(--text-primary, #f7f4ee);
+  background: var(--bravais-seam-surface, var(--bravais-seam-paper));
+  box-shadow: var(--bravais-seam-shadow);
+  user-select: none;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.bravais-seam-content {
+  position: absolute;
+  inset: 0;
+}
+
+.bravais-seam-tab {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 14;
+  max-height: 60%;
+  overflow: hidden;
+  padding: 16px 10px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  color: var(--text-primary, #f7f4ee);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  background: var(--glass-bg-heavy);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--bravais-seam-shadow);
+  cursor: pointer;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  transition: background-color 160ms ease, transform 200ms ease;
+}
+
+.bravais-seam-tab:hover {
+  background: var(--text-accent);
+  color: var(--text-on-accent);
+}
+
+.bravais-empty-wall {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.bravais-empty-wall-card {
+  pointer-events: auto;
+  padding: 28px 34px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--glass-shadow);
+  max-width: 380px;
+}
+
+.bravais-empty-wall-card h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.bravais-empty-wall-card p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.bravais-top-pill {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-secondary);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 24%);
+  pointer-events: auto;
+}
+
+.bravais-top-pill strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.bravais-top-pill-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: color-mix(in srgb, var(--text-accent) 20%, transparent);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bravais-top-pill-btn:hover {
+  background: var(--text-accent);
+  color: var(--text-on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bravais-tile.is-reflowing,
+  .bravais-tile-face,
+  .bravais-focus-actions {
+    transition: none !important;
+    animation: none !important;
+  }
+}

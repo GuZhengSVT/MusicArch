@@ -1,0 +1,543 @@
+.bravais-seam[data-bravais-seam='poster'] {
+  --bravais-poster-bleed: 40vh;
+  --bravais-poster-ground: #5c5b61;
+  --bravais-poster-ground-deep: #434248;
+  --bravais-poster-edge: #2c2b30;
+  --bravais-poster-fade-color: color-mix(in srgb, var(--bravais-poster-edge) 74%, #000);
+  top: calc(-1 * var(--bravais-poster-bleed));
+  bottom: calc(-1 * var(--bravais-poster-bleed));
+  transform-origin: 0 var(--bravais-poster-bleed);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 78%,
+      color-mix(in srgb, var(--bravais-poster-fade-color) 45%, transparent) 90%,
+      var(--bravais-poster-fade-color) 100%
+    ),
+    radial-gradient(
+      120% 90vh at 42% calc(var(--bravais-poster-bleed) + 42vh),
+      var(--bravais-poster-ground) 0%,
+      var(--bravais-poster-ground-deep) 58%,
+      var(--bravais-poster-edge) 100%
+    );
+  box-shadow: 24px 0 70px rgba(0, 0, 0, 0.52);
+}
+
+.bravais-seam[data-bravais-seam='poster'] > .bravais-seam-content {
+  top: var(--bravais-poster-bleed);
+  bottom: var(--bravais-poster-bleed);
+}
+
+.bravais-poster {
+  --bravais-poster-ink: #f6f6f6;
+  --bravais-poster-pad: 40px;
+  --bravais-poster-extrude-1: #9a9a9e;
+  --bravais-poster-extrude-2: #7d7d82;
+  --bravais-poster-extrude-3: #606066;
+  --bravais-poster-extrude-4: #44444a;
+  --bravais-poster-name-size: min(
+    120px,
+    15cqh,
+    calc((100cqw - 2 * var(--bravais-poster-pad)) / (var(--bravais-poster-name-columns, 4) + 2.35))
+  );
+  --bravais-poster-extrude:
+    0.025em 0.025em 0 var(--bravais-poster-extrude-1),
+    0.05em 0.05em 0 var(--bravais-poster-extrude-2),
+    0.075em 0.075em 0 var(--bravais-poster-extrude-3),
+    0.1em 0.1em 0 var(--bravais-poster-extrude-4),
+    0.14em 0.16em 0.12em rgba(0, 0, 0, 0.35);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
+  isolation: isolate;
+  container-type: size;
+  color: var(--bravais-poster-ink);
+}
+
+.bravais-poster-ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bravais-poster-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.18;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 34%, transparent 72%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 34%, transparent 72%);
+}
+
+.bravais-poster-backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 24%;
+  filter: grayscale(1) brightness(0.8);
+}
+
+.bravais-poster-shape,
+.bravais-poster-shape-ghost,
+.bravais-poster-shape-edge {
+  position: absolute;
+  top: -100cqh;
+  left: 0;
+  width: 100%;
+  height: 200cqh;
+}
+
+.bravais-poster-shape-ghost {
+  background: #36353a;
+  opacity: 0.85;
+}
+
+.bravais-poster-shape-ring {
+  position: absolute;
+  width: min(68cqw, 54cqh);
+  height: min(68cqw, 54cqh);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.bravais-poster-shape {
+  background: #1d1d20;
+}
+
+.bravais-poster-portrait {
+  position: absolute;
+  top: 100cqh;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 10%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 10%);
+}
+
+.bravais-poster-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 24%;
+  filter: grayscale(1) contrast(1.08) brightness(0.75);
+}
+
+.bravais-poster-shape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--text-accent);
+  mix-blend-mode: color;
+  opacity: 0.25;
+}
+
+.bravais-poster-shape::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.16) 0.9px, transparent 1.5px) 0 0 / 6px 6px,
+    linear-gradient(200deg, transparent 40%, rgba(20, 20, 24, 0.56) 100%);
+}
+
+.bravais-poster-shape-edge {
+  overflow: visible;
+}
+
+.bravais-poster-shape-edge polygon {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.bravais-poster-grain {
+  position: absolute;
+  inset: -100cqh 0;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.bravais-poster-through {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.52);
+}
+
+.bravais-poster-through.is-1 {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.bravais-poster-corners i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: solid rgba(255, 255, 255, 0.72);
+  border-width: 0;
+}
+
+.bravais-poster-corners .is-tl {
+  left: 22px;
+  top: 64px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.bravais-poster-corners .is-tr {
+  right: 22px;
+  top: 64px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.bravais-poster-corners .is-bl {
+  left: 22px;
+  bottom: 22px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.bravais-poster-corners .is-br {
+  right: 22px;
+  bottom: 22px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.bravais-poster-finder i {
+  position: absolute;
+  top: 30%;
+  width: 20px;
+  height: 34%;
+  border: solid rgba(255, 255, 255, 0.45);
+  border-width: 1.5px 0;
+}
+
+.bravais-poster-finder .is-l {
+  left: 12px;
+  border-left-width: 1.5px;
+}
+
+.bravais-poster-finder .is-r {
+  right: 12px;
+  border-right-width: 1.5px;
+}
+
+.bravais-poster-hatch {
+  position: absolute;
+  left: var(--bravais-poster-pad);
+  display: flex;
+  gap: 6px;
+}
+
+.bravais-poster-hatch[data-side='right'] {
+  left: auto;
+  right: var(--bravais-poster-pad);
+}
+
+.bravais-poster-hatch i {
+  width: 32px;
+  height: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.75) 0 1.5px, transparent 1.5px 6px);
+}
+
+.bravais-poster-dots {
+  position: absolute;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.bravais-poster-scrap {
+  position: absolute;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  color: #a4a4a8;
+  text-shadow: 0.05em 0.05em 0 var(--bravais-poster-extrude-4);
+  opacity: 0.78;
+}
+
+.bravais-poster-ui {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  transform: translateY(var(--bravais-poster-safe-y, 0px)) scale(var(--bravais-poster-safe-scale, 1));
+  transform-origin: 100% 0;
+}
+
+.bravais-poster-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px var(--bravais-poster-pad) 0 24px;
+}
+
+.bravais-poster-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.bravais-poster-collapse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  background: rgba(20, 20, 24, 0.36);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bravais-poster-collapse:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.bravais-poster-title {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.14em;
+  margin-top: auto;
+  padding: 0 var(--bravais-poster-pad);
+  font-size: var(--bravais-poster-name-size);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.bravais-poster-kicker {
+  flex: none;
+  margin-bottom: 0.42em;
+  font-size: 0.24em;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow:
+    0.06em 0.06em 0 var(--bravais-poster-extrude-2),
+    0.12em 0.12em 0 var(--bravais-poster-extrude-4);
+  transform: rotate(-3deg);
+}
+
+.bravais-poster-name {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  font-size: 1em;
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 38%, #c9c9cc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bravais-poster-name::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--bravais-poster-extrude-1);
+  text-shadow: var(--bravais-poster-extrude);
+}
+
+.bravais-poster-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 0 var(--bravais-poster-pad) 40px;
+}
+
+.bravais-poster-count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.32em;
+  font-size: min(86px, 11cqh);
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.bravais-poster-count-number {
+  position: relative;
+  letter-spacing: -0.02em;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 38%, #c9c9cc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-variant-numeric: tabular-nums;
+}
+
+.bravais-poster-count-number::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--bravais-poster-extrude-1);
+  text-shadow: var(--bravais-poster-extrude);
+}
+
+.bravais-poster-count-unit {
+  font-size: 0.24em;
+  letter-spacing: 0.08em;
+  color: #fff;
+  text-shadow:
+    0.06em 0.06em 0 var(--bravais-poster-extrude-2),
+    0.12em 0.12em 0 var(--bravais-poster-extrude-4);
+  transform: rotate(-3deg);
+}
+
+.bravais-poster-songs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bravais-poster-song {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 2px 8px 2px 0;
+  border: 0;
+  background: transparent;
+  color: #e6e6ea;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bravais-poster-song:hover .bravais-poster-song-title {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.bravais-poster-song-index {
+  flex: none;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.bravais-poster-song-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bravais-poster-song-title .is-hero {
+  font-size: 1.4em;
+  font-weight: 900;
+  color: #fff;
+  text-shadow:
+    0.04em 0.04em 0 var(--bravais-poster-extrude-2),
+    0.08em 0.08em 0 var(--bravais-poster-extrude-4);
+}
+
+.bravais-poster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.bravais-split-button {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.bravais-poster-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 0;
+  background: rgba(20, 20, 24, 0.34);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bravais-poster-button.is-primary {
+  border-color: #fff;
+  background: #fff;
+  color: #242428;
+  font-weight: 900;
+  box-shadow: 5px 5px 0 var(--bravais-poster-edge);
+}
+
+.bravais-poster-button.is-split-main {
+  border-right-width: 0;
+}
+
+.bravais-poster-button.is-split-side {
+  position: relative;
+  border-left-width: 0;
+  padding: 0 14px;
+}
+
+.bravais-poster-button.is-split-side::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: rgba(36, 36, 40, 0.25);
+}
+
+.bravais-poster-button:not(.is-primary):hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.bravais-poster-button.is-primary:hover {
+  background: #f0f0f4;
+}

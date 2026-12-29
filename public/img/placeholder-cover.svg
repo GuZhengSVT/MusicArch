@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="默认唱片封面">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18181c"/>
+      <stop offset="100%" stop-color="#0f0f12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="30%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#e85d4a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0f0f12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="320" fill="url(#bg)"/>
+  <rect width="320" height="320" fill="url(#glow)"/>
+  <circle cx="160" cy="160" r="102" fill="#09090b" stroke="#2c2c34" stroke-width="2"/>
+  <circle cx="160" cy="160" r="78" fill="none" stroke="#222229" stroke-width="1"/>
+  <circle cx="160" cy="160" r="56" fill="none" stroke="#222229" stroke-width="1"/>
+  <circle cx="160" cy="160" r="32" fill="#1e1e24" stroke="#e85d4a" stroke-opacity="0.65" stroke-width="1.5"/>
+  <circle cx="160" cy="160" r="7" fill="#09090b" stroke="#f5f3ee" stroke-opacity="0.6" stroke-width="1.5"/>
+</svg>

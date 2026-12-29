@@ -1,0 +1,55 @@
+:root {
+  --bg-color: #070707;
+  --text-primary: #f7f4ee;
+  --text-secondary: rgba(247, 244, 238, 0.72);
+  --text-muted: rgba(247, 244, 238, 0.52);
+  --accent-lightness: 0.79;
+  --accent-neutral: #bdbdbd;
+  --text-on-accent: #070707;
+  --glass-bg: rgba(12, 12, 16, 0.76);
+  --glass-bg-heavy: rgba(14, 14, 18, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-hover: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  --dock-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dock-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root.is-daylight,
+.is-daylight {
+  --bg-color: #fafaf9;
+  --text-primary: #1c1917;
+  --text-secondary: rgba(28, 25, 23, 0.72);
+  --text-muted: rgba(28, 25, 23, 0.54);
+  --accent-lightness: 0.48;
+  --accent-neutral: #5c5c5c;
+  --text-on-accent: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg-heavy: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(28, 25, 23, 0.11);
+  --glass-hover: rgba(28, 25, 23, 0.07);
+  --glass-shadow: 0 24px 64px rgba(42, 35, 27, 0.18);
+}
+
+:root,
+.bravais-tile[data-bravais-expanded] {
+  --text-accent: var(--accent-neutral);
+  --text-secondary-glow: color-mix(in oklab, var(--text-accent) 48%, var(--bg-color));
+}
+
+@supports (color: oklch(from #aaa 0.79 min(c, 0.17) h)) {
+  :root,
+  .bravais-tile[data-bravais-expanded] {
+    --text-accent: oklch(from var(--cover-accent, #aaa) var(--accent-lightness) min(c, 0.17) h);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button {
+  font: inherit;
+}

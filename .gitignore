@@ -1,0 +1,39 @@
+.DS_Store
+/dist/
+/public/data/
+.cache/
+.backup-snapshot/
+
+# Raw NeriPlayer backup files must never be committed
+*.manifest
+*.zst
+backup-raw.bin
+
+# Node / Vite artifacts
+node_modules/
+*.local
+*.tsbuildinfo
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local configuration, private inputs and generated bundles
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.bin
+*.sqlite*
+*.log
+/private/
+/.site/
+/.venv/
+/public/*
+!/public/img/
+/public/img/*
+!/public/img/placeholder-cover.svg
+/dist-library/

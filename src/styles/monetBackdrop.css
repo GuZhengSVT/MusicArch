@@ -1,0 +1,392 @@
+/* Monet atmospheric backdrop & audio wave rail (Folia-inspired) */
+
+.monet-bg {
+  --monet-accent: rgb(156 168 186);
+  --monet-secondary: rgb(118 104 134);
+  --monet-ambient: rgb(22 24 30);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+  z-index: 0;
+}
+
+.monet-bg-ground {
+  position: absolute;
+  inset: 0;
+  background-color: #08090c;
+  background-image:
+    linear-gradient(
+      118deg,
+      color-mix(in oklab, var(--monet-ambient) 84%, #07080a) 0%,
+      color-mix(in oklab, var(--monet-ambient) 56%, #070709) 48%,
+      color-mix(in oklab, var(--monet-ambient) 34%, #050507) 100%
+    );
+  transition: background-color 750ms ease;
+}
+
+.monet-bg.is-daylight .monet-bg-ground {
+  background-color: #f6f4ef;
+  background-image:
+    linear-gradient(
+      118deg,
+      color-mix(in oklab, var(--monet-accent) 13%, #f6f4ef) 0%,
+      color-mix(in oklab, var(--monet-secondary) 8%, #f8f6f2) 52%,
+      color-mix(in oklab, var(--monet-accent) 5%, #faf9f6) 100%
+    );
+}
+
+/* Photographic wash shell */
+.monet-bg-photo-shell {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Mode 1: Folia signature Half-Pane Monet backdrop */
+.monet-bg[data-backdrop-mode='half-pane'] .monet-bg-photo-shell {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: auto;
+  width: 64%;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    rgba(0, 0, 0, 0.92) 44%,
+    rgba(0, 0, 0, 0.42) 72%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    rgba(0, 0, 0, 0.92) 44%,
+    rgba(0, 0, 0, 0.42) 72%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 820px) {
+  .monet-bg[data-backdrop-mode='half-pane'] .monet-bg-photo-shell {
+    width: 100%;
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      rgba(0, 0, 0, 0.88) 46%,
+      rgba(0, 0, 0, 0.36) 76%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      rgba(0, 0, 0, 0.88) 46%,
+      rgba(0, 0, 0, 0.36) 76%,
+      transparent 100%
+    );
+  }
+}
+
+.monet-bg-drift {
+  position: absolute;
+  inset: -6%;
+  transform: translate3d(0%, 0%, 0) scale(1.076);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.monet-bg[data-backdrop-mode='full-overlay'] .monet-bg-drift {
+  inset: -8%;
+  transform: translate3d(0%, 0%, 0) scale(1.068);
+}
+
+.monet-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  will-change: opacity;
+  opacity: 1;
+  transition: opacity 750ms ease;
+}
+
+.monet-bg-img--prev {
+  z-index: 1;
+}
+
+.monet-bg-img--active {
+  z-index: 2;
+}
+
+.monet-bg-img--hidden {
+  opacity: 0;
+}
+
+/* Soft impressionist blur profiles by mode and lighting */
+.monet-bg[data-backdrop-mode='half-pane'] .monet-bg-photo-shell {
+  opacity: 0.78;
+}
+
+.monet-bg[data-backdrop-mode='half-pane'] .monet-bg-img {
+  filter: blur(28px) saturate(1.26) brightness(0.78) contrast(1.04);
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='half-pane'] .monet-bg-photo-shell {
+  opacity: 0.42;
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='half-pane'] .monet-bg-img {
+  filter: blur(32px) saturate(1.16) brightness(1.14) contrast(0.92);
+}
+
+/* Mode 2: Full-Overlay deeply blurred atmospheric cover wash */
+.monet-bg[data-backdrop-mode='full-overlay'] .monet-bg-photo-shell {
+  opacity: 0.82;
+}
+
+.monet-bg[data-backdrop-mode='full-overlay'] .monet-bg-img {
+  filter: blur(56px) saturate(1.22);
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='full-overlay'] .monet-bg-photo-shell {
+  opacity: 0.36;
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='full-overlay'] .monet-bg-img {
+  filter: blur(56px) saturate(1.22) brightness(1.18);
+}
+
+/* Soft radial accent light blooms */
+.monet-bg-bloom {
+  position: absolute;
+  inset: 0;
+  transition: opacity 750ms ease;
+}
+
+.monet-bg[data-backdrop-mode='half-pane'] .monet-bg-bloom {
+  background:
+    radial-gradient(
+      56% 64% at 18% 34%,
+      color-mix(in oklab, var(--monet-accent) 34%, transparent) 0%,
+      color-mix(in oklab, var(--monet-accent) 12%, transparent) 44%,
+      transparent 74%
+    ),
+    radial-gradient(
+      46% 52% at 84% 78%,
+      color-mix(in oklab, var(--monet-secondary) 22%, transparent) 0%,
+      transparent 72%
+    );
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='half-pane'] .monet-bg-bloom {
+  background:
+    radial-gradient(
+      56% 64% at 18% 34%,
+      color-mix(in oklab, var(--monet-accent) 24%, transparent) 0%,
+      color-mix(in oklab, var(--monet-accent) 8%, transparent) 44%,
+      transparent 74%
+    ),
+    radial-gradient(
+      46% 52% at 84% 78%,
+      color-mix(in oklab, var(--monet-secondary) 16%, transparent) 0%,
+      transparent 72%
+    );
+}
+
+.monet-bg[data-backdrop-mode='full-overlay'] .monet-bg-bloom {
+  background:
+    radial-gradient(
+      62% 68% at 22% 32%,
+      color-mix(in oklab, var(--monet-accent) 28%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      54% 58% at 78% 72%,
+      color-mix(in oklab, var(--monet-secondary) 22%, transparent) 0%,
+      transparent 72%
+    );
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='full-overlay'] .monet-bg-bloom {
+  background:
+    radial-gradient(
+      62% 68% at 22% 32%,
+      color-mix(in oklab, var(--monet-accent) 20%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      54% 58% at 78% 72%,
+      color-mix(in oklab, var(--monet-secondary) 15%, transparent) 0%,
+      transparent 72%
+    );
+}
+
+/* Mode 3: Ultra-clean Minimal gallery stage with dual accent blooms */
+.monet-bg[data-backdrop-mode='minimal'] .monet-bg-bloom {
+  background:
+    radial-gradient(
+      54% 62% at 18% 34%,
+      color-mix(in oklab, var(--monet-accent) 26%, transparent) 0%,
+      color-mix(in oklab, var(--monet-accent) 9%, transparent) 46%,
+      transparent 76%
+    ),
+    radial-gradient(
+      52% 58% at 82% 68%,
+      color-mix(in oklab, var(--monet-secondary) 24%, transparent) 0%,
+      color-mix(in oklab, var(--monet-secondary) 8%, transparent) 44%,
+      transparent 74%
+    );
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='minimal'] .monet-bg-bloom {
+  background:
+    radial-gradient(
+      54% 62% at 18% 34%,
+      color-mix(in oklab, var(--monet-accent) 22%, transparent) 0%,
+      color-mix(in oklab, var(--monet-accent) 7%, transparent) 46%,
+      transparent 76%
+    ),
+    radial-gradient(
+      52% 58% at 82% 68%,
+      color-mix(in oklab, var(--monet-secondary) 18%, transparent) 0%,
+      color-mix(in oklab, var(--monet-secondary) 6%, transparent) 44%,
+      transparent 74%
+    );
+}
+
+/* Directional readability veil & atmospheric vignette */
+.monet-bg-veil {
+  position: absolute;
+  inset: 0;
+}
+
+.monet-bg[data-backdrop-mode='half-pane'] .monet-bg-veil {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(6, 7, 10, 0.56) 0%,
+      rgba(6, 7, 10, 0.34) 42%,
+      rgba(6, 7, 10, 0.16) 70%,
+      rgba(6, 7, 10, 0.42) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(6, 7, 10, 0.4) 0%,
+      transparent 24%,
+      transparent 72%,
+      rgba(6, 7, 10, 0.64) 100%
+    );
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='half-pane'] .monet-bg-veil {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(250, 249, 246, 0.68) 0%,
+      rgba(250, 249, 246, 0.44) 44%,
+      rgba(250, 249, 246, 0.22) 72%,
+      rgba(250, 249, 246, 0.48) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(250, 249, 246, 0.46) 0%,
+      transparent 22%,
+      transparent 76%,
+      rgba(250, 249, 246, 0.56) 100%
+    );
+}
+
+.monet-bg[data-backdrop-mode='full-overlay'] .monet-bg-veil {
+  background:
+    radial-gradient(
+      86% 86% at 50% 48%,
+      rgba(6, 7, 10, 0.32) 0%,
+      rgba(6, 7, 10, 0.58) 62%,
+      rgba(6, 7, 10, 0.82) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(6, 7, 10, 0.38) 0%,
+      transparent 24%,
+      transparent 72%,
+      rgba(6, 7, 10, 0.66) 100%
+    );
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='full-overlay'] .monet-bg-veil {
+  background:
+    radial-gradient(
+      86% 86% at 50% 48%,
+      rgba(250, 249, 246, 0.48) 0%,
+      rgba(250, 249, 246, 0.66) 62%,
+      rgba(250, 249, 246, 0.84) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(250, 249, 246, 0.42) 0%,
+      transparent 22%,
+      transparent 74%,
+      rgba(250, 249, 246, 0.58) 100%
+    );
+}
+
+.monet-bg[data-backdrop-mode='minimal'] .monet-bg-veil {
+  background: radial-gradient(
+    95% 95% at 50% 46%,
+    transparent 38%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+}
+
+.monet-bg.is-daylight[data-backdrop-mode='minimal'] .monet-bg-veil {
+  background: radial-gradient(
+    95% 95% at 50% 46%,
+    transparent 42%,
+    rgba(28, 25, 23, 0.045) 100%
+  );
+}
+
+/* Subtle tactile SVG fractal-noise film grain */
+.monet-bg-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.048;
+  mix-blend-mode: overlay;
+}
+
+.monet-bg.is-daylight .monet-bg-grain {
+  opacity: 0.036;
+  mix-blend-mode: multiply;
+}
+
+/* Audio wave rail canvas wrapper */
+.monet-wave-rail {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 32px;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.monet-wave-rail-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monet-bg-img {
+    transition-duration: 240ms;
+  }
+}
